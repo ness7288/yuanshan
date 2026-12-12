@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" role="img" aria-label="員山豆花 Logo 提案 A 傳統招牌">
+  <rect width="360" height="140" fill="#faf5ec"/>
+  <text x="28" y="82" font-family="'Noto Serif TC',serif" font-size="56" font-weight="900" letter-spacing="6" fill="#4a2f23">員山豆花</text>
+  <line x1="32" y1="104" x2="252" y2="104" stroke="#c98a2d" stroke-width="3"/>
+  <text x="32" y="128" font-family="'Noto Sans TC',sans-serif" font-size="16" letter-spacing="8" fill="#8a715c">中和店・傳統手作</text>
+  <g transform="translate(282,30)">
+    <rect width="52" height="52" rx="8" fill="#a63d2f"/>
+    <text x="26" y="39" text-anchor="middle" font-family="'Noto Serif TC',serif" font-size="32" font-weight="900" fill="#faf5ec">豆</text>
+  </g>
+</svg>

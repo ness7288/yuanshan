@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="員山豆花 Logo 提案 B 陶碗蒸氣">
+  <circle cx="100" cy="100" r="96" fill="#faf5ec"/>
+  <circle cx="100" cy="100" r="96" fill="none" stroke="#e3d5bd" stroke-width="3"/>
+  <path d="M72 34 q8 12 0 24 q-8 12 0 24" fill="none" stroke="#c98a2d" stroke-width="6" stroke-linecap="round"/>
+  <path d="M100 28 q8 12 0 24 q-8 12 0 24" fill="none" stroke="#a63d2f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M128 34 q8 12 0 24 q-8 12 0 24" fill="none" stroke="#c98a2d" stroke-width="6" stroke-linecap="round"/>
+  <path d="M34 96 h132 q-6 46 -44 56 h-44 q-38 -10 -44 -56 z" fill="#4a2f23"/>
+  <ellipse cx="100" cy="96" rx="66" ry="10" fill="#fffdf8"/>
+  <circle cx="76" cy="94" r="7" fill="#a63d2f"/><circle cx="98" cy="97" r="6" fill="#5b6b4c"/><circle cx="120" cy="94" r="7" fill="#c98a2d"/>
+  <rect x="78" y="158" width="44" height="7" rx="3.5" fill="#4a2f23"/>
+  <text x="100" y="190" text-anchor="middle" font-family="'Noto Serif TC',serif" font-size="21" font-weight="900" letter-spacing="4" fill="#4a2f23">員山豆花</text>
+</svg>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>員山豆花（中和店）｜傳統手作豆花・四種湯底・團體外送</title>
+<meta name="description" content="新北中和員山路傳統豆花專賣：非基改黃豆手作豆花，6 種配料、4 種湯底（有糖豆漿、糖水、無糖豆漿、冬季竹薑薑汁），紅豆湯、薏仁湯與季節限定。滿 10 杯外送，LINE 訂餐 @qiu7451w。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="員山豆花（中和店）">
+<meta property="og:description" content="一碗豆花，暖一個中和的下午。傳統手作・四種湯底・滿 10 杯外送。">
+<meta name="theme-color" content="#4a2f23">
+<link rel="icon" href="assets/logo-signboard.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"員山豆花（中和店）","servesCuisine":"台灣傳統甜品","telephone":"+886-2-3234-2172","priceRange":"NT$45–55","address":{"@type":"PostalAddress","streetAddress":"員山路152號","addressLocality":"中和區","addressRegion":"新北市","postalCode":"235","addressCountry":"TW"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"11:00","closes":"20:30"}}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#top" aria-label="員山豆花首頁">
+    <img class="brand-logo" src="assets/logo-signboard.svg" alt="員山豆花（中和店）">
+  </a>
+  <nav class="site-nav" aria-label="主導覽">
+    <a href="#builder">招牌豆花</a>
+    <a href="#menu">菜單</a>
+    <a href="#seasonal">季節限定</a>
+    <a href="#story">品牌故事</a>
+    <a href="#store">門市與外送</a>
+  </nav>
+  <a class="btn btn-line header-cta" href="https://line.me/R/ti/p/@qiu7451w" target="_blank" rel="noopener">LINE 訂餐</a>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="none" aria-hidden="true"></video>
+    <div class="hero-shade"></div>
+    <div class="hero-inner">
+      <p class="hero-eyebrow">新北中和・員山路上的老味道</p>
+      <h1>一碗豆花，<br>暖一個中和的下午</h1>
+      <p class="hero-sub">非基改黃豆傳統手作，6 種配料自由搭、4 種湯底任你選——<br class="br-desktop">有糖豆漿、糖水、無糖豆漿，冬天還有竹薑熬煮的薑汁。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#builder">開始點一碗</a>
+        <a class="btn btn-ghost" href="https://line.me/R/ti/p/@qiu7451w" target="_blank" rel="noopener">LINE 訂餐／外送</a>
+      </div>
+      <ul class="hero-facts">
+        <li>綜合豆花 50 元</li>
+        <li>滿 10 杯外送</li>
+        <li>週二～週日 11:00–20:30</li>
+        <li>每週一公休</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Builder -->
+  <section class="section" id="builder">
+    <div class="wrap">
+      <p class="section-eyebrow">招牌豆花</p>
+      <h2>三步驟，點出你的那一碗</h2>
+      <p class="section-lead">單種配料 45 元、綜合（2～4 種）50 元；未指定時，綜合預設為紅豆、綠豆、花生、花豆。</p>
+      <div class="builder">
+        <figure class="builder-photo">
+          <img data-asset="toppings" alt="六種豆花配料：花生、紅豆、薏仁、花豆、綠豆、粉圓" loading="lazy">
+          <figcaption>配料 6 選，1～4 種自由搭配</figcaption>
+        </figure>
+        <div class="builder-panel">
+          <fieldset>
+            <legend><span class="step-num">1</span> 選配料 <small>（1～4 種）</small></legend>
+            <div class="chips" id="toppingChips"></div>
+          </fieldset>
+          <fieldset>
+            <legend><span class="step-num">2</span> 選湯底 <small>（4 選 1）</small></legend>
+            <div class="chips" id="baseChips"></div>
+            <p class="hint" id="baseHint"></p>
+          </fieldset>
+          <fieldset>
+            <legend><span class="step-num">3</span> 選冷熱</legend>
+            <div class="chips" id="tempChips"></div>
+            <p class="hint" id="tempHint"></p>
+          </fieldset>
+          <div class="builder-result" aria-live="polite">
+            <div>
+              <p class="result-name" id="resultName">綜合豆花</p>
+              <p class="result-detail" id="resultDetail"></p>
+            </div>
+            <p class="result-price"><span id="resultPrice">50</span> 元</p>
+          </div>
+          <a class="btn btn-line btn-block" href="https://line.me/R/ti/p/@qiu7451w" target="_blank" rel="noopener">用 LINE 跟我們訂這一碗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu -->
+  <section class="section section-alt" id="menu">
+    <div class="wrap">
+      <p class="section-eyebrow">完整菜單</p>
+      <h2>老店的價格，實在的份量</h2>
+      <div class="menu-grid" id="menuGrid"></div>
+      <p class="menu-note">外帶如需購物袋 +5 元，一起做環保。臨時公休公告於 Google 商家檔案「最新動態」。</p>
+    </div>
+  </section>
+
+  <!-- Seasonal -->
+  <section class="section" id="seasonal">
+    <div class="wrap">
+      <p class="section-eyebrow">季節限定</p>
+      <h2>跟著季節，吃對的那一碗</h2>
+      <div class="season-tabs" role="tablist" aria-label="季節">
+        <button role="tab" data-season="winter" aria-selected="true">冬</button>
+        <button role="tab" data-season="summer" aria-selected="false">夏</button>
+        <button role="tab" data-season="solstice" aria-selected="false">冬至</button>
+      </div>
+      <article class="season-card" id="seasonCard"></article>
+    </div>
+  </section>
+
+  <!-- Story -->
+  <section class="section section-alt" id="story">
+    <div class="wrap story">
+      <figure class="story-photo">
+        <img data-asset="hero" alt="冒著蒸氣的綜合豆花，陶碗盛裝" loading="lazy">
+      </figure>
+      <div>
+        <p class="section-eyebrow">品牌故事</p>
+        <h2>在員山路，守一鍋豆香</h2>
+        <p>員山豆花是中和在地的傳統甜品小店。我們選用非基改黃豆，每天手作豆花——豆香要濃、口感要綿，入口即化卻不失豆味。</p>
+        <p>配料是熟悉的老朋友：花生、紅豆、薏仁、花豆、綠豆、粉圓；湯底給你四種選擇，從招牌有糖豆漿、清爽糖水、無負擔的無糖豆漿，到冬天用竹薑慢慢熬出的薑汁。冷的、熱的，隨季節與心情。</p>
+        <p>不管是下課下班繞過來吃一碗，還是公司學校團體訂購外送，我們都希望這一碗，能暖你一整個下午。</p>
+        <ul class="story-points">
+          <li>非基改黃豆・傳統手作</li>
+          <li>4 種湯底，含無糖豆漿與冬季薑汁</li>
+          <li>企業與學校團體外送</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Store -->
+  <section class="section" id="store">
+    <div class="wrap">
+      <p class="section-eyebrow">門市與外送</p>
+      <h2>來店裡坐坐，或讓我們送過去</h2>
+      <div class="store-grid">
+        <article class="info-card">
+          <h3>門市資訊</h3>
+          <dl>
+            <dt>地址</dt><dd>235 新北市中和區員山路 152 號</dd>
+            <dt>電話</dt><dd><a href="tel:+886232342172">02-3234-2172</a></dd>
+            <dt>營業時間</dt><dd>週二～週日 11:00–20:30<br>每週一公休</dd>
+          </dl>
+          <a class="text-link" href="https://maps.app.goo.gl/58HRGNvnkBSAouRw9" target="_blank" rel="noopener">在 Google Maps 查看 →</a>
+        </article>
+        <article class="info-card">
+          <h3>外送規則</h3>
+          <ul class="plain-list">
+            <li><strong>滿 10 杯</strong>即可外送</li>
+            <li>範圍：門市騎車 10 分鐘內、距離 2 公里內</li>
+            <li>超出範圍？先透過 LINE 詢問，我們盡量配合</li>
+            <li>企業與學校團體訂購歡迎提前預訂</li>
+          </ul>
+        </article>
+        <article class="info-card info-card-line">
+          <h3>LINE 官方帳號</h3>
+          <p>訂餐與外送最快的方式，加入好友直接傳訊息給我們。</p>
+          <p class="line-id">@qiu7451w</p>
+          <a class="btn btn-line btn-block" href="https://line.me/R/ti/p/@qiu7451w" target="_blank" rel="noopener">加入 LINE 好友</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p class="footer-brand">員山豆花（中和店）</p>
+  <p>新北市中和區員山路 152 號・02-3234-2172・週二～週日 11:00–20:30（週一公休）</p>
+  <p><a href="https://line.me/R/ti/p/@qiu7451w" target="_blank" rel="noopener">LINE @qiu7451w</a></p>
+  <p class="footer-note">商品圖片為 AI 生成提案素材，實品以門市供應為準。</p>
+</footer>
+
+<a class="mobile-cta" href="https://line.me/R/ti/p/@qiu7451w" target="_blank" rel="noopener">LINE 訂餐／外送</a>
+
+<script src="assets-data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

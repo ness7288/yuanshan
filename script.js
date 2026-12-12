@@ -1,0 +1,147 @@
+/* 員山豆花（中和店）— 菜單資料集中管理，改價格只改這裡 */
+const MENU = {
+  toppings: ["花生", "紅豆", "薏仁", "花豆", "綠豆", "粉圓"],
+  bases: [
+    { id: "soy-sweet", name: "有糖豆漿", note: "招牌預設，豆香濃郁", extra: 0, temps: ["cold", "hot"] },
+    { id: "sugar", name: "糖水", note: "清爽傳統味", extra: 0, temps: ["cold", "hot"] },
+    { id: "soy-plain", name: "無糖豆漿", note: "四季供應，僅冷、無負擔", extra: 0, temps: ["cold"] },
+    { id: "ginger", name: "薑汁", note: "冬季限定、僅熱，竹薑熬煮 +5 元", extra: 5, temps: ["hot"] },
+  ],
+  temps: [
+    { id: "cold", name: "冷（夏季加冰／去冰）" },
+    { id: "hot", name: "熱" },
+  ],
+  priceSingle: 45,
+  priceCombo: 50,
+  defaultToppings: ["紅豆", "綠豆", "花生", "花豆"],
+  cards: [
+    { name: "綜合豆花", price: "50", unit: "元", asset: "hero", desc: "2～4 種配料自由搭，未指定預設紅豆、綠豆、花生、花豆；4 種湯底任選。" },
+    { name: "單種配料豆花", price: "45", unit: "元", asset: "toppings", desc: "花生、紅豆、薏仁、花豆、綠豆、粉圓，專情只愛一種就選它。" },
+    { name: "紅豆湯", price: "45", unit: "元起", asset: "redbeanPlain", desc: "僅熱供應。原味 45 元，可另加 1 種配料 50 元（限加一種）。" },
+    { name: "薏仁湯", price: "45", unit: "元", asset: "yirenSoup", desc: "四季供應、僅冷。清爽退火，夏天尤其受歡迎。" },
+    { name: "紅豆牛奶冰", price: "50", unit: "元", asset: "milkIce", tag: "夏季限定", tagClass: "tag-summer", desc: "細緻剉冰淋上煉乳與蜜紅豆，夏天的中和日常。" },
+    { name: "紅豆湯圓", price: "50", unit: "元", asset: "redbeanSoup", tag: "冬至限定", tagClass: "tag-winter", desc: "熱紅豆湯配紅白小湯圓；冬至當天全店只賣紅豆湯圓。" },
+  ],
+  seasons: {
+    winter: { name: "薑汁豆花", price: "單料 50 元／綜合 55 元", asset: "gingerDouhua",
+      desc: "冬天限定。用竹薑慢慢熬煮的薑汁，辛香溫潤、暖身不嗆辣，配上綿密豆花與花生，是寒流天最想念的那一碗。僅熱供應。" },
+    summer: { name: "紅豆牛奶冰", price: "50 元", asset: "milkIce",
+      desc: "夏天限定。細緻剉冰、蜜紅豆與煉乳的經典組合，冰涼香甜。豆花也可選冷的：有糖豆漿或糖水加冰／去冰，無糖豆漿四季僅冷。" },
+    solstice: { name: "紅豆湯圓", price: "50 元", asset: "redbeanSoup",
+      desc: "冬至限定。熱呼呼的紅豆湯裡浮著紅白小湯圓，象徵團圓；冬至當天全店只賣紅豆湯圓，記得提早來。" },
+  },
+};
+
+/* 圖片素材（AI 生成、壓縮後內嵌於 assets-data.js） */
+document.querySelectorAll("img[data-asset]").forEach((img) => {
+  const src = window.ASSETS && window.ASSETS[img.dataset.asset];
+  if (src) img.src = src;
+});
+
+/* Hero 影片：延後載入，尊重 reduced-motion */
+(function loadHeroVideo() {
+  const video = document.getElementById("heroVideo");
+  const heroImg = window.ASSETS && window.ASSETS.hero;
+  if (heroImg) document.querySelector(".hero").style.backgroundImage = `url(${heroImg})`;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const start = () => {
+    const s = document.createElement("script");
+    s.src = "hero-video.js";
+    s.onload = () => {
+      if (window.HERO_VIDEO) { video.src = window.HERO_VIDEO; video.play().catch(() => {}); }
+    };
+    document.body.appendChild(s);
+  };
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start);
+})();
+
+/* 三步驟點法 */
+const state = {
+  toppings: new Set(MENU.defaultToppings),
+  base: MENU.bases[0],
+  temp: "cold",
+};
+const $ = (id) => document.getElementById(id);
+
+function chip(label, pressed, onClick, disabled = false) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "chip";
+  b.textContent = label;
+  b.setAttribute("aria-pressed", String(pressed));
+  b.disabled = disabled;
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function renderBuilder() {
+  const tc = $("toppingChips"); tc.innerHTML = "";
+  MENU.toppings.forEach((t) => {
+    const active = state.toppings.has(t);
+    tc.appendChild(chip(t, active, () => {
+      if (active) { if (state.toppings.size > 1) state.toppings.delete(t); }
+      else if (state.toppings.size < 4) state.toppings.add(t);
+      renderBuilder();
+    }, !active && state.toppings.size >= 4));
+  });
+
+  const bc = $("baseChips"); bc.innerHTML = "";
+  MENU.bases.forEach((base) => {
+    bc.appendChild(chip(base.name + (base.extra ? ` +${base.extra}` : ""), state.base.id === base.id, () => {
+      state.base = base;
+      if (!base.temps.includes(state.temp)) state.temp = base.temps[0];
+      renderBuilder();
+    }));
+  });
+  $("baseHint").textContent = state.base.note;
+
+  const tempBox = $("tempChips"); tempBox.innerHTML = "";
+  MENU.temps.forEach((temp) => {
+    const allowed = state.base.temps.includes(temp.id);
+    tempBox.appendChild(chip(temp.name, state.temp === temp.id, () => {
+      state.temp = temp.id; renderBuilder();
+    }, !allowed));
+  });
+  $("tempHint").textContent =
+    state.base.id === "ginger" ? "薑汁冬季限定，僅熱供應。" :
+    state.base.id === "soy-plain" ? "無糖豆漿四季供應，僅冷。" :
+    "冬季可選冷／熱；夏季加冰或去冰。";
+
+  const count = state.toppings.size;
+  const price = (count === 1 ? MENU.priceSingle : MENU.priceCombo) + state.base.extra;
+  $("resultName").textContent = count === 1 ? "單種配料豆花" : "綜合豆花";
+  $("resultDetail").textContent =
+    `${[...state.toppings].join("、")}・${state.base.name}・${state.temp === "hot" ? "熱" : "冷"}`;
+  $("resultPrice").textContent = price;
+}
+renderBuilder();
+
+/* 菜單卡片 */
+$("menuGrid").innerHTML = MENU.cards.map((c) => `
+  <article class="menu-card">
+    <img src="${(window.ASSETS || {})[c.asset] || ""}" alt="${c.name}" loading="lazy">
+    <div class="menu-card-body">
+      <h3>${c.name}${c.tag ? `<span class="tag ${c.tagClass || ""}">${c.tag}</span>` : ""}</h3>
+      <p>${c.desc}</p>
+      <p class="menu-price">${c.price} <small>${c.unit}</small></p>
+    </div>
+  </article>`).join("");
+
+/* 季節限定 */
+function renderSeason(key) {
+  const s = MENU.seasons[key];
+  $("seasonCard").innerHTML = `
+    <img src="${(window.ASSETS || {})[s.asset] || ""}" alt="${s.name}" loading="lazy">
+    <div class="season-body">
+      <h3>${s.name}</h3>
+      <p class="menu-price">${s.price}</p>
+      <p>${s.desc}</p>
+      <a class="btn btn-line" href="https://line.me/R/ti/p/@qiu7451w" target="_blank" rel="noopener">LINE 訂餐</a>
+    </div>`;
+  document.querySelectorAll(".season-tabs button").forEach((b) =>
+    b.setAttribute("aria-selected", String(b.dataset.season === key)));
+}
+document.querySelectorAll(".season-tabs button").forEach((b) =>
+  b.addEventListener("click", () => renderSeason(b.dataset.season)));
+renderSeason("winter");
