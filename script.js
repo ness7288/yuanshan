@@ -2,31 +2,31 @@
 const MENU = {
   toppings: ["花生", "紅豆", "薏仁", "花豆", "綠豆", "粉圓"],
   bases: [
-    { id: "soy-sweet", name: "有糖豆漿", note: "招牌預設，豆香濃郁", extra: 0, temps: ["cold", "hot"] },
-    { id: "sugar", name: "糖水", note: "清爽傳統味", extra: 0, temps: ["cold", "hot"] },
+    { id: "soy-sweet", name: "有糖豆漿", note: "招牌預設；冰的放一球乳白色豆漿冰，豆漿熬好結冰", extra: 0, temps: ["cold", "hot"] },
+    { id: "sugar", name: "糖水", note: "清爽傳統味；冰的放一球琥珀色糖水冰，糖水熬好結冰", extra: 0, temps: ["cold", "hot"] },
     { id: "soy-plain", name: "無糖豆漿", note: "四季供應，僅冷、無負擔", extra: 0, temps: ["cold"] },
     { id: "ginger", name: "薑汁", note: "冬季限定、僅熱，竹薑熬煮 +5 元", extra: 5, temps: ["hot"] },
   ],
   temps: [
-    { id: "cold", name: "冷（夏季加冰／去冰）" },
+    { id: "cold", name: "冰（湯底冰一球）" },
     { id: "hot", name: "熱" },
   ],
   priceSingle: 45,
   priceCombo: 50,
   defaultToppings: ["紅豆", "綠豆", "花生", "花豆"],
   cards: [
-    { name: "綜合豆花", price: "50", unit: "元", asset: "hero", desc: "2～4 種配料自由搭，未指定預設紅豆、綠豆、花生、花豆；4 種湯底任選。" },
-    { name: "單種配料豆花", price: "45", unit: "元", asset: "toppings", desc: "花生、紅豆、薏仁、花豆、綠豆、粉圓，專情只愛一種就選它。" },
+    { name: "冰綜合豆花", price: "50", unit: "元", asset: "icedCombo", desc: "2～4 種配料自由搭，未指定預設紅豆、綠豆、花生、花豆。冰的放一球湯底冰：豆漿冰乳白、糖水冰琥珀色。" },
+    { name: "單種配料豆花", price: "45", unit: "元", asset: "toppings", desc: "軟花生、小紅豆、薏仁、花豆、綠豆、黑粉圓，專情只愛一種就選它；冰的一樣有一球湯底冰。" },
     { name: "紅豆湯", price: "45", unit: "元起", asset: "redbeanPlain", desc: "僅熱供應。原味 45 元，可另加 1 種配料 50 元（限加一種）。" },
     { name: "薏仁湯", price: "45", unit: "元", asset: "yirenSoup", desc: "四季供應、僅冷。清爽退火，夏天尤其受歡迎。" },
-    { name: "紅豆牛奶冰", price: "50", unit: "元", asset: "milkIce", tag: "夏季限定", tagClass: "tag-summer", desc: "細緻剉冰淋上煉乳與蜜紅豆，夏天的中和日常。" },
+    { name: "紅豆牛奶冰", price: "50", unit: "元", asset: "milkIce", tag: "招牌亮點", tagClass: "tag-summer", desc: "招牌亮點：冰是用紅豆湯製成的紅豆冰，外面很少見。紅褐色一球淋上煉乳，融化了還是濃濃紅豆香。" },
     { name: "紅豆湯圓", price: "50", unit: "元", asset: "redbeanSoup", tag: "冬至限定", tagClass: "tag-winter", desc: "熱紅豆湯配紅白小湯圓；冬至當天全店只賣紅豆湯圓。" },
   ],
   seasons: {
     winter: { name: "薑汁豆花", price: "單料 50 元／綜合 55 元", asset: "gingerDouhua",
       desc: "冬天限定。用竹薑慢慢熬煮的薑汁，辛香溫潤、暖身不嗆辣，配上綿密豆花與花生，是寒流天最想念的那一碗。僅熱供應。" },
     summer: { name: "紅豆牛奶冰", price: "50 元", asset: "milkIce",
-      desc: "夏天限定。細緻剉冰、蜜紅豆與煉乳的經典組合，冰涼香甜。豆花也可選冷的：有糖豆漿或糖水加冰／去冰，無糖豆漿四季僅冷。" },
+      desc: "招牌亮點，夏季限定。冰是用紅豆湯製成的紅豆冰，紅褐色一球淋上煉乳，外面很少見。冰豆花也一樣講究：豆漿冰、糖水冰都是湯底熬好再結冰，不會越吃越淡。" },
     solstice: { name: "紅豆湯圓", price: "50 元", asset: "redbeanSoup",
       desc: "冬至限定。熱呼呼的紅豆湯裡浮著紅白小湯圓，象徵團圓；冬至當天全店只賣紅豆湯圓，記得提早來。" },
   },
@@ -106,7 +106,7 @@ function renderBuilder() {
   $("tempHint").textContent =
     state.base.id === "ginger" ? "薑汁冬季限定，僅熱供應。" :
     state.base.id === "soy-plain" ? "無糖豆漿四季供應，僅冷。" :
-    "冬季可選冷／熱；夏季加冰或去冰。";
+    "選冰的會放一球湯底冰（豆漿冰／糖水冰），不會越吃越淡；也可選熱的。";
 
   const count = state.toppings.size;
   const price = (count === 1 ? MENU.priceSingle : MENU.priceCombo) + state.base.extra;
