@@ -32,21 +32,93 @@ const MENU = {
   },
 };
 
+/* 季節自動切換：4–10 月冰品版、11–3 月熱食版；?season=summer|winter|solstice 可強制預覽 */
+const SOLSTICE_DAY = { 2024:21, 2025:21, 2026:21, 2027:22, 2028:21, 2029:21, 2030:21, 2031:22, 2032:21, 2033:21, 2034:21, 2035:22 };
+const now = new Date();
+const isSolsticeToday = now.getMonth() === 11 && now.getDate() === (SOLSTICE_DAY[now.getFullYear()] || 21);
+const seasonParam = new URLSearchParams(location.search).get("season");
+const SEASON = ["summer", "winter", "solstice"].includes(seasonParam)
+  ? seasonParam
+  : isSolsticeToday ? "solstice"
+  : (now.getMonth() + 1 >= 4 && now.getMonth() + 1 <= 10) ? "summer" : "winter";
+const IS_WINTER = SEASON !== "summer";
+document.documentElement.dataset.season = SEASON;
+
+const SEASON_CONTENT = {
+  summer: {
+    heroAsset: "hero", videoFile: "hero-video.js", defaultTemp: "cold", seasonTab: "summer",
+    eyebrow: "新北中和・員山路冰豆花專賣",
+    title: "一球湯底冰，<br>冰涼一整個下午",
+    sub: "我們的冰不是白冰：豆漿底是豆漿做的冰、糖水底是糖水做的冰，<br class=\"br-desktop\">招牌紅豆牛奶冰更是用紅豆湯製冰——湯底熬好再結冰，不會越吃越淡。",
+    facts: ["招牌紅豆牛奶冰 50 元", "冰綜合豆花 50 元", "滿 10 杯外送", "週二～週日 11:00–20:30", "每週一公休"],
+    builderTitle: "三步驟，點出你的那一杯冰豆花",
+    builderLead: "單種配料 45 元、綜合（2～4 種）50 元；未指定時，綜合預設為紅豆、綠豆、花生、花豆。選冰的，杯上會放一球湯底冰——豆漿冰乳白、糖水冰琥珀色，都是湯底熬好再結冰。",
+    storyAsset: "icedSugar", storyAlt: "糖水冰豆花：琥珀色糖水冰一球、軟花生與豆花，紙杯盛裝",
+    storyTitle: "在員山路，守一球湯底冰",
+    story: [
+      "員山豆花是中和在地的傳統甜品小店。我們選用非基改黃豆，每天手作豆花——豆香要濃、口感要綿。店裡賣得最好的是冰品，而我們的冰，有一點不一樣。",
+      "冰豆花上那一球冰，不是白冰：豆漿底用豆漿做的冰、糖水底用糖水做的冰，各自熬好再結冰，融化了還是原來的味道，不會越吃越淡。招牌紅豆牛奶冰更是用紅豆湯製成的紅豆冰，外面很少見——紅褐色一球，淋上煉乳，是很多客人專程來吃的一杯。",
+      "配料是熟悉的老朋友：米白色軟花生、小紅豆、薏仁、花豆、綠豆、黑粉圓。冬天也有熱的：紅豆湯、竹薑薑汁豆花、冬至紅豆湯圓。不管是下課下班繞過來吃一杯，還是公司學校團體訂購外送，我們都希望這一杯，能冰涼你一整個下午。",
+    ],
+    points: ["非基改黃豆・傳統手作", "湯底冰：豆漿冰、糖水冰、紅豆湯冰", "企業與學校團體外送"],
+  },
+  winter: {
+    heroAsset: "heroHot", videoFile: "hero-video-winter.js", defaultTemp: "hot", seasonTab: "winter",
+    eyebrow: "新北中和・員山路上的老味道",
+    title: "一碗熱豆花，<br>暖一個中和的冬天",
+    sub: "冬天來一碗熱的：綿密豆花配米白色軟花生，<br class=\"br-desktop\">還有竹薑慢慢熬煮的薑汁豆花與小紅豆湯，暖身又暖心。",
+    facts: ["薑汁豆花 50 元起", "紅豆湯 45 元", "滿 10 杯外送", "週二～週日 11:00–20:30", "每週一公休"],
+    builderTitle: "三步驟，點出你的那一碗熱豆花",
+    builderLead: "單種配料 45 元、綜合（2～4 種）50 元；未指定時，綜合預設為紅豆、綠豆、花生、花豆。冬天推薦薑汁湯底（竹薑熬煮、僅熱，+5 元），冰品菜單上也都還點得到。",
+    storyAsset: "gingerDouhua", storyAlt: "冬季薑汁豆花：熱薑汁、米白色軟花生與薑片",
+    storyTitle: "在員山路，守一鍋豆香",
+    story: [
+      "員山豆花是中和在地的傳統甜品小店。我們選用非基改黃豆，每天手作豆花——豆香要濃、口感要綿，入口即化卻不失豆味。",
+      "天冷的時候，店裡飄的是竹薑的香氣：薑汁用竹薑慢慢熬煮，辛香溫潤，配上綿密豆花與米白色軟花生，是寒流天最想念的那一碗；小紅豆熬的紅豆湯、冬至的紅白湯圓，也都是冬天限定的溫暖。",
+      "夏天我們賣冰、冬天我們賣熱——冰品一樣講究，豆漿冰、糖水冰、紅豆湯冰都是湯底熬好再結冰。不管哪個季節繞過來，或是公司學校團體訂購外送，我們都希望這一碗，能陪你一整個下午。",
+    ],
+    points: ["非基改黃豆・傳統手作", "冬季限定：竹薑薑汁、紅豆湯、冬至湯圓", "企業與學校團體外送"],
+  },
+};
+const CONTENT = SEASON_CONTENT[IS_WINTER ? "winter" : "summer"];
+if (SEASON === "solstice") {
+  CONTENT.facts = ["今天冬至・只賣紅豆湯圓 50 元", ...CONTENT.facts.slice(1)];
+}
+
 /* 圖片素材（AI 生成、壓縮後內嵌於 assets-data.js） */
 document.querySelectorAll("img[data-asset]").forEach((img) => {
   const src = window.ASSETS && window.ASSETS[img.dataset.asset];
   if (src) img.src = src;
 });
 
+/* 依季節套用 Hero／招牌／品牌故事文案 */
+(function applySeasonContent() {
+  const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  set("heroEyebrow", CONTENT.eyebrow);
+  set("heroTitle", CONTENT.title);
+  set("heroSub", CONTENT.sub);
+  set("heroFacts", CONTENT.facts.map((f) => `<li>${f}</li>`).join(""));
+  set("builderTitle", CONTENT.builderTitle);
+  set("builderLead", CONTENT.builderLead);
+  set("storyTitle", CONTENT.storyTitle);
+  CONTENT.story.forEach((p, i) => set("storyP" + (i + 1), p));
+  set("storyPoints", CONTENT.points.map((p) => `<li>${p}</li>`).join(""));
+  const img = document.getElementById("storyImg");
+  if (img && window.ASSETS && window.ASSETS[CONTENT.storyAsset]) {
+    img.src = window.ASSETS[CONTENT.storyAsset];
+    img.alt = CONTENT.storyAlt;
+  }
+})();
+
 /* Hero 影片：延後載入，尊重 reduced-motion */
 (function loadHeroVideo() {
   const video = document.getElementById("heroVideo");
-  const heroImg = window.ASSETS && window.ASSETS.hero;
+  const heroImg = window.ASSETS && window.ASSETS[CONTENT.heroAsset];
   if (heroImg) document.querySelector(".hero").style.backgroundImage = `url(${heroImg})`;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const start = () => {
     const s = document.createElement("script");
-    s.src = "hero-video.js";
+    s.src = CONTENT.videoFile;
     s.onload = () => {
       if (window.HERO_VIDEO) { video.src = window.HERO_VIDEO; video.play().catch(() => {}); }
     };
@@ -60,7 +132,7 @@ document.querySelectorAll("img[data-asset]").forEach((img) => {
 const state = {
   toppings: new Set(MENU.defaultToppings),
   base: MENU.bases[0],
-  temp: "cold",
+  temp: CONTENT.defaultTemp,
 };
 const $ = (id) => document.getElementById(id);
 
@@ -117,8 +189,19 @@ function renderBuilder() {
 }
 renderBuilder();
 
-/* 菜單卡片 */
-$("menuGrid").innerHTML = MENU.cards.map((c) => `
+/* 菜單卡片（依季節排序；冬至湯圓置頂） */
+const GINGER_CARD = { name: "薑汁豆花", price: "50", unit: "元起", asset: "gingerDouhua", tag: "冬季限定", tagClass: "tag-winter", desc: "竹薑熬煮薑汁、僅熱供應，配米白色軟花生最對味。單料 50 元、綜合 55 元。" };
+function seasonalCards() {
+  const by = (name) => MENU.cards.find((c) => c.name.includes(name));
+  if (SEASON === "solstice") {
+    return [{ ...by("紅豆湯圓"), tag: "冬至當天限定" }, GINGER_CARD, by("紅豆湯"), by("綜合"), by("單種"), by("薏仁"), { ...by("紅豆牛奶冰"), tag: "夏季供應" }];
+  }
+  if (IS_WINTER) {
+    return [GINGER_CARD, by("紅豆湯"), { ...by("綜合"), name: "綜合豆花", asset: "heroHot", desc: "2～4 種配料自由搭，未指定預設紅豆、綠豆、花生、花豆。熱的暖心，冰的放一球湯底冰。" }, by("單種"), by("紅豆湯圓"), by("薏仁"), { ...by("紅豆牛奶冰"), tag: "夏季供應" }];
+  }
+  return MENU.cards;
+}
+$("menuGrid").innerHTML = seasonalCards().map((c) => `
   <article class="menu-card">
     <img src="${(window.ASSETS || {})[c.asset] || ""}" alt="${c.name}" loading="lazy">
     <div class="menu-card-body">
@@ -144,4 +227,4 @@ function renderSeason(key) {
 }
 document.querySelectorAll(".season-tabs button").forEach((b) =>
   b.addEventListener("click", () => renderSeason(b.dataset.season)));
-renderSeason("winter");
+renderSeason(SEASON === "solstice" ? "solstice" : CONTENT.seasonTab);
