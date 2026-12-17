@@ -20,26 +20,21 @@ const MENU = {
     { name: "紅豆湯", price: "45", unit: "元起", asset: "redbeanPlain", desc: "僅熱供應。原味 45 元，可另加 1 種配料 50 元（限加一種）。" },
     { name: "薏仁湯", price: "45", unit: "元", asset: "yirenSoup", desc: "四季供應、僅冷。清爽退火，夏天尤其受歡迎。" },
     { name: "紅豆牛奶冰", price: "50", unit: "元", asset: "milkIce", tag: "招牌亮點", tagClass: "tag-summer", desc: "招牌亮點，夏季限定。我們用店裡熬的紅豆湯直接做成冰，不是一般的白冰，外面很少見。上面鋪滿紅豆、淋上煉乳，吃得到滿滿的紅豆香。" },
-    { name: "紅豆湯圓", price: "50", unit: "元", asset: "redbeanSoup", tag: "冬至限定", tagClass: "tag-winter", desc: "熱紅豆湯配紅白小湯圓；冬至當天全店只賣紅豆湯圓。" },
+    { name: "紅豆湯圓", price: "50", unit: "元", asset: "redbeanSoup", tag: "冬至限定", tagClass: "tag-winter", desc: "熱紅豆湯配紅白小湯圓，冬季限定。" },
   ],
   seasons: {
     winter: { name: "薑汁豆花", price: "單料 50 元／綜合 55 元", asset: "gingerDouhua",
       desc: "冬天限定。用竹薑慢慢熬煮的薑汁，辛香溫潤、暖身不嗆辣，配上綿密豆花與花生，是寒流天最想念的那一碗。僅熱供應。" },
     summer: { name: "紅豆牛奶冰", price: "50 元", asset: "milkIce",
       desc: "招牌亮點，夏季限定。我們用店裡熬的紅豆湯直接做成冰，不是一般的白冰，外面很少見。上面鋪滿紅豆、淋上煉乳，冰涼又有紅豆香。冰豆花也一樣講究：豆漿冰、糖水冰都是湯底熬好再結冰，不會越吃越淡。" },
-    solstice: { name: "紅豆湯圓", price: "50 元", asset: "redbeanSoup",
-      desc: "冬至限定。熱呼呼的紅豆湯裡浮著紅白小湯圓，象徵團圓；冬至當天全店只賣紅豆湯圓，記得提早來。" },
   },
 };
 
-/* 季節自動切換：4–10 月冰品版、11–3 月熱食版；?season=summer|winter|solstice 可強制預覽 */
-const SOLSTICE_DAY = { 2024:21, 2025:21, 2026:21, 2027:22, 2028:21, 2029:21, 2030:21, 2031:22, 2032:21, 2033:21, 2034:21, 2035:22 };
+/* 季節自動切換：4–10 月冰品版、11–3 月熱食版；?season=summer|winter 可強制預覽 */
 const now = new Date();
-const isSolsticeToday = now.getMonth() === 11 && now.getDate() === (SOLSTICE_DAY[now.getFullYear()] || 21);
 const seasonParam = new URLSearchParams(location.search).get("season");
-const SEASON = ["summer", "winter", "solstice"].includes(seasonParam)
+const SEASON = ["summer", "winter"].includes(seasonParam)
   ? seasonParam
-  : isSolsticeToday ? "solstice"
   : (now.getMonth() + 1 >= 4 && now.getMonth() + 1 <= 10) ? "summer" : "winter";
 const IS_WINTER = SEASON !== "summer";
 document.documentElement.dataset.season = SEASON;
@@ -81,9 +76,6 @@ const SEASON_CONTENT = {
   },
 };
 const CONTENT = SEASON_CONTENT[IS_WINTER ? "winter" : "summer"];
-if (SEASON === "solstice") {
-  CONTENT.facts = ["今天冬至・只賣紅豆湯圓 50 元", ...CONTENT.facts.slice(1)];
-}
 
 /* 圖片素材（AI 生成、壓縮後內嵌於 assets-data.js） */
 document.querySelectorAll("img[data-asset]").forEach((img) => {
@@ -189,13 +181,10 @@ function renderBuilder() {
 }
 renderBuilder();
 
-/* 菜單卡片（依季節排序；冬至湯圓置頂） */
+/* 菜單卡片（依季節排序） */
 const GINGER_CARD = { name: "薑汁豆花", price: "50", unit: "元起", asset: "gingerDouhua", tag: "冬季限定", tagClass: "tag-winter", desc: "竹薑熬煮薑汁、僅熱供應，配米白色軟花生最對味。單料 50 元、綜合 55 元。" };
 function seasonalCards() {
   const by = (name) => MENU.cards.find((c) => c.name.includes(name));
-  if (SEASON === "solstice") {
-    return [{ ...by("紅豆湯圓"), tag: "冬至當天限定" }, GINGER_CARD, by("紅豆湯"), by("綜合"), by("單種"), by("薏仁"), { ...by("紅豆牛奶冰"), tag: "夏季供應" }];
-  }
   if (IS_WINTER) {
     return [GINGER_CARD, by("紅豆湯"), { ...by("綜合"), name: "綜合豆花", asset: "heroHot", desc: "2～4 種配料自由搭，未指定預設紅豆、綠豆、花生、花豆。熱的暖心，冰的放一球湯底冰。" }, by("單種"), by("紅豆湯圓"), by("薏仁"), { ...by("紅豆牛奶冰"), tag: "夏季供應" }];
   }
@@ -227,4 +216,4 @@ function renderSeason(key) {
 }
 document.querySelectorAll(".season-tabs button").forEach((b) =>
   b.addEventListener("click", () => renderSeason(b.dataset.season)));
-renderSeason(SEASON === "solstice" ? "solstice" : CONTENT.seasonTab);
+renderSeason(CONTENT.seasonTab);
