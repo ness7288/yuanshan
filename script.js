@@ -38,6 +38,7 @@ const SEASON = ["summer", "winter"].includes(seasonParam)
   : (now.getMonth() + 1 >= 4 && now.getMonth() + 1 <= 10) ? "summer" : "winter";
 const IS_WINTER = SEASON !== "summer";
 document.documentElement.dataset.season = SEASON;
+document.title = IS_WINTER ? "員山豆花（中和店）｜熱薑汁豆花・紅豆湯・紅豆湯圓" : "員山豆花（中和店）｜冰豆花・紅豆湯冰・湯底冰一球";
 
 const SEASON_CONTENT = {
   summer: {
