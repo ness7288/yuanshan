@@ -235,12 +235,16 @@ function openStatus(now = new Date()) {
   return { open: false, text: day === 0 ? "今日已打烊・週二 11:00 開門（週一公休）" : "今日已打烊・明天 11:00 開門" };
 }
 (function showOpenStatus() {
+  // 提早打烊覆蓋：讀 HA 經 Cloudflare Worker 中繼的即時狀態，每 30 秒更新一次
+  function refreshOpenStatus() {
+    fetch("https://yuanshan-status.ness7288.workers.dev/status", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => renderOpenStatus(d.closed ? { open: false, text: "今日已打烊" } : openStatus()))
+      .catch(() => renderOpenStatus(openStatus()));
+  }
   renderOpenStatus(openStatus());
-  // 提早打烊覆蓋：讀 HA 經 Cloudflare Worker 中繼的即時狀態
-  fetch("https://yuanshan-status.ness7288.workers.dev/status", { cache: "no-store" })
-    .then((r) => r.json())
-    .then((d) => { if (d.closed) renderOpenStatus({ open: false, text: "今日已打烊" }); })
-    .catch(() => {});
+  refreshOpenStatus();
+  setInterval(refreshOpenStatus, 30000);
 })();
 function renderOpenStatus(s) {
   const badge = document.getElementById("openBadge");
