@@ -218,3 +218,30 @@ function renderSeason(key) {
 document.querySelectorAll(".season-tabs button").forEach((b) =>
   b.addEventListener("click", () => renderSeason(b.dataset.season)));
 renderSeason(CONTENT.seasonTab);
+
+/* 即時營業狀態：以台北時間計算，週二～週日 11:00–20:30、週一公休 */
+function openStatus(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Taipei", weekday: "short",
+    hour: "2-digit", minute: "2-digit", hour12: false,
+  }).formatToParts(now);
+  const get = (t) => parts.find((p) => p.type === t).value;
+  const day = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(get("weekday"));
+  const mins = (Number(get("hour")) % 24) * 60 + Number(get("minute"));
+  const OPEN = 11 * 60, CLOSE = 20 * 60 + 30;
+  if (day === 1) return { open: false, text: "今日公休・週二 11:00 開門" };
+  if (mins < OPEN) return { open: false, text: "今日 11:00 開門" };
+  if (mins < CLOSE) return { open: true, text: "營業中・到 20:30" };
+  return { open: false, text: day === 0 ? "今日已打烊・週二 11:00 開門（週一公休）" : "今日已打烊・明天 11:00 開門" };
+}
+(function showOpenStatus() {
+  const s = openStatus();
+  const badge = document.getElementById("openBadge");
+  if (badge) {
+    document.getElementById("openBadgeText").textContent = s.text;
+    badge.classList.add(s.open ? "is-open" : "is-closed");
+    badge.hidden = false;
+  }
+  const store = document.getElementById("openStatusStore");
+  if (store) store.textContent = s.text;
+})();
