@@ -239,7 +239,11 @@ function openStatus(now = new Date()) {
   function refreshOpenStatus() {
     fetch("https://yuanshan-status.ness7288.workers.dev/status", { cache: "no-store" })
       .then((r) => r.json())
-      .then((d) => renderOpenStatus(d.closed ? { open: false, text: "今日已打烊" } : openStatus()))
+      .then((d) => {
+        const t = openStatus();
+        // 營業時間內 HA 切打烊 = 提早賣完；營業時間外用時間計算的打烊文案
+        renderOpenStatus(d.closed && t.open ? { open: false, text: "今日已售完" } : t);
+      })
       .catch(() => renderOpenStatus(openStatus()));
   }
   renderOpenStatus(openStatus());
