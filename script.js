@@ -241,8 +241,14 @@ function openStatus(now = new Date()) {
       .then((r) => r.json())
       .then((d) => {
         const t = openStatus();
-        // 營業時間內 HA 切打烊 = 提早賣完；營業時間外用時間計算的打烊文案
-        renderOpenStatus(d.closed && t.open ? { open: false, text: "今日已售完" } : t);
+        if (!t.open) return renderOpenStatus(t); // 營業時間外用時間計算文案
+        // 營業時間內三態：尚未開門 / 今日已售完 / 營業中
+        if (d.state === "not_open") {
+          const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", hour: "2-digit", hour12: false }).format(new Date())) % 24;
+          return renderOpenStatus({ open: false, text: hour >= 12 ? "今日臨時公休" : "今日尚未開門" });
+        }
+        if (d.state === "soldout" || (!d.state && d.closed)) return renderOpenStatus({ open: false, text: "今日已售完" });
+        renderOpenStatus(t);
       })
       .catch(() => renderOpenStatus(openStatus()));
   }
