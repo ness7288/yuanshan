@@ -7,10 +7,17 @@ const MENU = {
     { id: "soy-plain", name: "無糖豆漿", note: "四季供應，僅冷、無負擔", extra: 0, temps: ["cold"] },
     { id: "ginger", name: "薑汁", note: "冬季限定、僅熱，竹薑熬煮 +5 元", extra: 5, temps: ["hot"] },
   ],
-  temps: [
-    { id: "cold", name: "冰（湯底冰一球）" },
-    { id: "hot", name: "熱" },
-  ],
+  // 冷熱依季節分開：冬天 冷（不加冰）/熱；夏天 冰（加冰）/冷（去冰）
+  tempsBySeason: {
+    winter: [
+      { id: "cold", name: "冷（不加冰）", short: "冷" },
+      { id: "hot", name: "熱", short: "熱" },
+    ],
+    summer: [
+      { id: "ice", name: "冰（加冰・湯底冰一球）", short: "冰" },
+      { id: "cold", name: "冷（去冰）", short: "冷" },
+    ],
+  },
   priceSingle: 45,
   priceCombo: 50,
   defaultToppings: ["紅豆", "綠豆", "花生", "花豆"],
@@ -42,7 +49,7 @@ document.title = IS_WINTER ? "員山豆花（中和店）｜熱薑汁豆花・�
 
 const SEASON_CONTENT = {
   summer: {
-    heroAsset: "hero", videoFile: "hero-video.js", defaultTemp: "cold", seasonTab: "summer",
+    heroAsset: "hero", videoFile: "hero-video.js", defaultTemp: "ice", seasonTab: "summer",
     eyebrow: "新北中和・員山路冰豆花專賣",
     title: "一球湯底冰，<br>冰涼一整個下午",
     sub: "我們的冰不是白冰：豆漿底是豆漿做的冰、糖水底是糖水做的冰，<br class=\"br-desktop\">招牌紅豆牛奶冰更是用紅豆湯製冰——湯底熬好再結冰，不會越吃越淡。",
@@ -65,7 +72,7 @@ const SEASON_CONTENT = {
     sub: "冬天來一碗熱的：綿密豆花配米白色軟花生，<br class=\"br-desktop\">還有竹薑慢慢熬煮的薑汁豆花與小紅豆湯，暖身又暖心。",
     facts: ["薑汁豆花 50 元起", "紅豆湯 45 元", "滿 10 杯外送", "週二～週日 11:00–20:30", "每週一公休"],
     builderTitle: "三步驟，點出你的那一碗熱豆花",
-    builderLead: "單種配料 45 元、綜合（2～4 種）50 元；未指定時，綜合預設為紅豆、綠豆、花生、花豆。冬天推薦薑汁湯底（竹薑熬煮、僅熱，+5 元），冰品菜單上也都還點得到。",
+    builderLead: "單種配料 45 元、綜合（2～4 種）50 元；未指定時，綜合預設為紅豆、綠豆、花生、花豆。冬天推薦薑汁湯底（竹薑熬煮、僅熱，+5 元）；冷的也有供應，冬天不加冰。",
     storyAsset: "gingerDouhua", storyAlt: "冬季薑汁豆花：熱薑汁、米白色軟花生與薑片",
     storyTitle: "在員山路，守一鍋豆香",
     story: [
@@ -151,19 +158,26 @@ function renderBuilder() {
     }, !active && state.toppings.size >= 4));
   });
 
+  const seasonTemps = MENU.tempsBySeason[IS_WINTER ? "winter" : "summer"];
+  const allowedTemps = (base) =>
+    base.id === "ginger" ? ["hot"] :
+    base.id === "soy-plain" ? ["cold"] :
+    seasonTemps.map((t) => t.id);
+
   const bc = $("baseChips"); bc.innerHTML = "";
   MENU.bases.forEach((base) => {
+    const baseAllowed = allowedTemps(base).some((id) => seasonTemps.some((t) => t.id === id));
     bc.appendChild(chip(base.name + (base.extra ? ` +${base.extra}` : ""), state.base.id === base.id, () => {
       state.base = base;
-      if (!base.temps.includes(state.temp)) state.temp = base.temps[0];
+      if (!allowedTemps(base).includes(state.temp)) state.temp = allowedTemps(base)[0];
       renderBuilder();
-    }));
+    }, !baseAllowed));
   });
   $("baseHint").textContent = state.base.note;
 
   const tempBox = $("tempChips"); tempBox.innerHTML = "";
-  MENU.temps.forEach((temp) => {
-    const allowed = state.base.temps.includes(temp.id);
+  seasonTemps.forEach((temp) => {
+    const allowed = allowedTemps(state.base).includes(temp.id);
     tempBox.appendChild(chip(temp.name, state.temp === temp.id, () => {
       state.temp = temp.id; renderBuilder();
     }, !allowed));
@@ -171,13 +185,14 @@ function renderBuilder() {
   $("tempHint").textContent =
     state.base.id === "ginger" ? "薑汁冬季限定，僅熱供應。" :
     state.base.id === "soy-plain" ? "無糖豆漿四季供應，僅冷。" :
-    "選冰的會放一球湯底冰（豆漿冰／糖水冰），不會越吃越淡；也可選熱的。";
+    IS_WINTER ? "冬天冷的不加冰；想暖一點選熱的。" :
+    "夏天冰的會放一球湯底冰（豆漿冰／糖水冰），不會越吃越淡；冷的是去冰。";
 
   const count = state.toppings.size;
   const price = (count === 1 ? MENU.priceSingle : MENU.priceCombo) + state.base.extra;
   $("resultName").textContent = count === 1 ? "單種配料豆花" : "綜合豆花";
   $("resultDetail").textContent =
-    `${[...state.toppings].join("、")}・${state.base.name}・${state.temp === "hot" ? "熱" : "冷"}`;
+    `${[...state.toppings].join("、")}・${state.base.name}・${(MENU.tempsBySeason[IS_WINTER ? "winter" : "summer"].find((t) => t.id === state.temp) || {}).short || state.temp}`;
   $("resultPrice").textContent = price;
 }
 renderBuilder();
