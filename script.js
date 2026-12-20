@@ -165,7 +165,7 @@ function renderBuilder() {
     seasonTemps.map((t) => t.id);
 
   const bc = $("baseChips"); bc.innerHTML = "";
-  MENU.bases.forEach((base) => {
+  MENU.bases.filter((base) => IS_WINTER || base.id !== "ginger").forEach((base) => {
     const baseAllowed = allowedTemps(base).some((id) => seasonTemps.some((t) => t.id === id));
     bc.appendChild(chip(base.name + (base.extra ? ` +${base.extra}` : ""), state.base.id === base.id, () => {
       state.base = base;
