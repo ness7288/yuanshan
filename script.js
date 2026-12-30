@@ -290,7 +290,13 @@ function renderOpenStatus(s) {
       const list = document.getElementById("announceList");
       const section = document.getElementById("announcements");
       if (!list || !section) return;
-      items.slice(0, 5).forEach((it) => {
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
+      const isPinned = (it) => it.pinned && (!it.pinUntil || today <= it.pinUntil);
+      const sorted = items
+        .map((it, i) => ({ it, i }))
+        .sort((a, b) => (isPinned(b.it) - isPinned(a.it)) || (a.i - b.i))
+        .map((x) => x.it);
+      sorted.slice(0, 5).forEach((it) => {
         const li = document.createElement("li");
         li.className = "announce-item";
         const date = document.createElement("span");
@@ -298,7 +304,7 @@ function renderOpenStatus(s) {
         date.textContent = it.date || "";
         const body = document.createElement("div");
         const title = document.createElement("strong");
-        title.textContent = it.title || "";
+        title.textContent = (isPinned(it) ? "📌 " : "") + (it.title || "");
         const text = document.createElement("p");
         text.textContent = it.text || "";
         body.append(title, text);
