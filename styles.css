@@ -161,3 +161,12 @@ legend small{color:#8a715c;font-weight:400}
   .header-cta{margin-left:auto}
   .mobile-cta{display:block}
 }
+
+/* Announcements */
+.announce-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.announce-item{display:flex;gap:16px;background:var(--card,#fff);border:1px solid var(--line,#e7dcc8);border-radius:14px;padding:16px 18px}
+.announce-date{flex:0 0 auto;font-size:.85rem;color:var(--muted,#8a7a63);padding-top:2px}
+.announce-item strong{display:block;margin-bottom:4px}
+.announce-item p{margin:0;white-space:pre-line}
+.announce-item a{display:inline-block;margin-top:6px}
+@media (max-width:640px){.announce-item{flex-direction:column;gap:4px}}

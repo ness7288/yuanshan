@@ -280,3 +280,38 @@ function renderOpenStatus(s) {
   const store = document.getElementById("openStatusStore");
   if (store) store.textContent = s.text;
 }
+
+// Announcements: reads announcements.json (manual updates, newest first).
+(function () {
+  fetch("announcements.json", { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((items) => {
+      if (!Array.isArray(items) || items.length === 0) return;
+      const list = document.getElementById("announceList");
+      const section = document.getElementById("announcements");
+      if (!list || !section) return;
+      items.slice(0, 5).forEach((it) => {
+        const li = document.createElement("li");
+        li.className = "announce-item";
+        const date = document.createElement("span");
+        date.className = "announce-date";
+        date.textContent = it.date || "";
+        const body = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = it.title || "";
+        const text = document.createElement("p");
+        text.textContent = it.text || "";
+        body.append(title, text);
+        if (it.link) {
+          const a = document.createElement("a");
+          a.href = it.link; a.target = "_blank"; a.rel = "noopener";
+          a.textContent = it.linkText || "看詳情";
+          body.appendChild(a);
+        }
+        li.append(date, body);
+        list.appendChild(li);
+      });
+      section.hidden = false;
+    })
+    .catch(() => {});
+})();
