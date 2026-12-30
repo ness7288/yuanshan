@@ -37,12 +37,14 @@ const MENU = {
   },
 };
 
-/* 季節自動切換：4–10 月冰品版、11–3 月熱食版；?season=summer|winter 可強制預覽 */
+/* 季節切換：season-config.js 手動設定優先（winter/summer），設 "auto" 才依月份（4–10 月冰品版、11–3 月熱食版）；?season=summer|winter 可強制預覽 */
 const now = new Date();
 const seasonParam = new URLSearchParams(location.search).get("season");
 const SEASON = ["summer", "winter"].includes(seasonParam)
   ? seasonParam
-  : (now.getMonth() + 1 >= 4 && now.getMonth() + 1 <= 10) ? "summer" : "winter";
+  : ["summer", "winter"].includes(window.SITE_SEASON)
+    ? window.SITE_SEASON
+    : (now.getMonth() + 1 >= 4 && now.getMonth() + 1 <= 10) ? "summer" : "winter";
 const IS_WINTER = SEASON !== "summer";
 document.documentElement.dataset.season = SEASON;
 document.title = IS_WINTER ? "員山豆花（中和店）｜熱薑汁豆花・紅豆湯・紅豆湯圓" : "員山豆花（中和店）｜冰豆花・紅豆湯冰・湯底冰一球";
