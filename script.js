@@ -237,7 +237,25 @@ document.querySelectorAll(".season-tabs button").forEach((b) =>
 renderSeason(CONTENT.seasonTab);
 
 /* 即時營業狀態：以台北時間計算，週二～週日 11:00–20:30、週一公休 */
+let CLOSURES = [];
+function closureStatus(now = new Date()) {
+  const today = now.toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
+  const fmt = (d) => {
+    const [y, m, dd] = d.split("-").map(Number);
+    const wd = "日一二三四五六"[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()];
+    return `${m}/${dd}（${wd}）`;
+  };
+  for (const c of CLOSURES) {
+    if (today >= c.from && today <= c.to) {
+      const reopen = c.reopen || (() => { const d = new Date(c.to + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); })();
+      return { open: false, text: `${c.label || "公休"}・${fmt(reopen)}開工` };
+    }
+  }
+  return null;
+}
 function openStatus(now = new Date()) {
+  const closure = closureStatus(now);
+  if (closure) return closure;
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Taipei", weekday: "short",
     hour: "2-digit", minute: "2-digit", hour12: false,
@@ -269,7 +287,10 @@ function openStatus(now = new Date()) {
       .catch(() => renderOpenStatus(openStatus()));
   }
   renderOpenStatus(openStatus());
-  refreshOpenStatus();
+  fetch("closures.json", { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((items) => { if (Array.isArray(items)) CLOSURES = items; renderOpenStatus(openStatus()); refreshOpenStatus(); })
+    .catch(() => refreshOpenStatus());
   setInterval(refreshOpenStatus, 30000);
 })();
 function renderOpenStatus(s) {
